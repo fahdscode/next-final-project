@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -11,8 +11,93 @@ const navItems = [
   { href: '/admin/orders', label: 'Orders', icon: '◧' },
 ];
 
+const ADMIN_PASSWORD = '1234';
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [unlocked, setUnlocked] = useState(false);
+  const [input, setInput] = useState('');
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    if (sessionStorage.getItem('admin-unlocked') === 'true') setUnlocked(true);
+  }, []);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (input === ADMIN_PASSWORD) {
+      sessionStorage.setItem('admin-unlocked', 'true');
+      setUnlocked(true);
+    } else {
+      setError(true);
+      setInput('');
+    }
+  }
+
+  if (!unlocked) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: 'var(--bg)' }}
+      >
+        <div className="w-full max-w-sm px-8 py-12" style={{ border: '1px solid var(--border)' }}>
+          <div
+            className="text-[9px] tracking-[0.35em] uppercase mb-1 text-center"
+            style={{ fontFamily: "'IBM Plex Mono', monospace", color: 'var(--text-muted)' }}
+          >
+            Admin Access
+          </div>
+          <h1
+            className="text-center mb-8"
+            style={{
+              fontFamily: "'Cormorant Garamond', Georgia, serif",
+              fontSize: '2rem',
+              fontWeight: 300,
+              color: 'var(--text)',
+            }}
+          >
+            Enter Password
+          </h1>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <input
+              type="password"
+              value={input}
+              onChange={(e) => { setInput(e.target.value); setError(false); }}
+              placeholder="Password"
+              autoFocus
+              className="w-full px-4 py-3 text-sm outline-none"
+              style={{
+                background: 'var(--surface)',
+                border: `1px solid ${error ? 'var(--danger)' : 'var(--border)'}`,
+                color: 'var(--text)',
+                fontFamily: "'Jost', sans-serif",
+              }}
+            />
+            {error && (
+              <p
+                className="text-xs text-center"
+                style={{ fontFamily: "'Jost', sans-serif", color: 'var(--danger)' }}
+              >
+                Incorrect password.
+              </p>
+            )}
+            <button
+              type="submit"
+              className="w-full py-3 text-[10px] tracking-[0.3em] uppercase transition-opacity duration-150 hover:opacity-80"
+              style={{
+                background: 'var(--gold)',
+                color: 'var(--bg)',
+                fontFamily: "'Jost', sans-serif",
+                fontWeight: 500,
+              }}
+            >
+              Unlock
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen" style={{ background: 'var(--bg)' }}>
