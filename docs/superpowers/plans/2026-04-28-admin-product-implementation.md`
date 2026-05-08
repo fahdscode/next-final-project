@@ -1,0 +1,194 @@
+# Admin Dashboard & Product Pages Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Implement a unified admin dashboard for managing products, categories, orders, and users, and a simplified product detail page.
+
+**Architecture:** A sidebar-driven admin layout with resource-specific CRUD pages using shared table and form components. Product pages use a simplified two-column layout for details.
+
+**Tech Stack:** Next.js (App Router), Tailwind CSS v4, Mongoose, Zustand, Cloudinary.
+
+---
+
+## File Mapping
+
+### Admin Area
+- **Layout:** `app/admin/layout.tsx` (Sidebar and wrapper)
+- **Dashboard:** `app/admin/page.tsx` (Stats overview)
+- **Products:** `app/admin/products/page.tsx` (List), `app/admin/products/[id]/page.tsx` (Edit/Detail)
+- **Categories:** `app/admin/categories/page.tsx` (List), `app/admin/categories/[id]/page.tsx` (Edit/Detail)
+- **Orders:** `app/admin/orders/page.tsx` (List), `app/admin/orders/[id]/page.tsx` (Detail/Status update)
+- **Users:** `app/admin/users/page.tsx` (Existing, to be updated), `app/admin/users/[id]/page.tsx` (Edit)
+
+### Shared Admin Components
+- **Table:** `src/components/admin/AdminTable.tsx` (Reusable resource table)
+- **Form:** `src/components/admin/AdminForm.tsx` (Base form logic)
+- **Sidebar:** `src/components/admin/AdminSidebar.tsx` (Navigation)
+
+### Product Area
+- **Detail Page:** `app/products/[id]/page.tsx` (Simplified view)
+
+---
+
+## Implementation Tasks
+
+### Task 1: Admin Layout & Sidebar
+**Files:**
+- Create: `src/components/admin/AdminSidebar.tsx`
+- Modify: `app/admin/layout.tsx`
+
+- [ ] **Step 1: Implement `AdminSidebar.tsx`**
+Create a sidebar with links to: Dashboard, Products, Categories, Orders, Users.
+```tsx
+// src/components/admin/AdminSidebar.tsx
+import Link from 'next/link';
+
+export default function AdminSidebar() {
+  const links = [
+    { name: 'Dashboard', href: '/admin' },
+    { name: 'Products', href: '/admin/products' },
+    { name: 'Categories', href: '/admin/categories' },
+    { name: 'Orders', href: '/admin/orders' },
+    { name: 'Users', href: '/admin/users' },
+  ];
+  return (
+    <<asideaside className="w-64 h-screen bg-gray-900 text-white p-4">
+      <<navnav className="space-y-2">
+        {links.map(link => (
+          <<LinkLink key={link.href} href={link.href} className="block p-2 hover:bg-gray-800 rounded">
+            {link.name}
+          </Link>
+        ))}
+      </nav>
+    </aside>
+  );
+}
+```
+
+- [ ] **Step 2: Update `app/admin/layout.tsx` to use Sidebar**
+```tsx
+// app/admin/layout.tsx
+import AdminSidebar from '@/components/admin/AdminSidebar';
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <<divdiv className="flex">
+      <<AdminAdminSidebar />
+      <<mainmain className="flex-1 p-8 bg-gray-100 min-h-screen">
+        {children}
+      </main>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 3: Commit**
+`git add src/components/admin/AdminSidebar.tsx app/admin/layout.tsx`
+`git commit -m "feat(admin): implement unified sidebar layout"`
+
+### Task 2: Reusable Admin Table Component
+**Files:**
+- Create: `src/components/admin/AdminTable.tsx`
+
+- [ ] **Step 1: Implement `AdminTable.tsx`**
+Create a generic table that accepts columns and data.
+```tsx
+// src/components/admin/AdminTable.tsx
+interface Column {
+  header: string;
+  accessor: string;
+  render?: (value: any, item: any) => React.ReactNode;
+}
+
+interface AdminTableProps {
+  columns: Column[];
+  data: any[];
+  onEdit: (item: any) => void;
+  onDelete: (id: string) => void;
+}
+
+export default function AdminTable({ columns, data, onEdit, onDelete }: AdminTableProps) {
+  return (
+    <<tabletable className="min-w-full bg-white border">
+      <thead>
+        <<trtr className="bg-gray-200">
+          {columns.map((col, i) => <<thth key={i} className="p-2 border">{col.header}</th>)}
+          <<thth className="p-2 border">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((item, i) => (
+          <<trtr key={i} className="hover:bg-gray-50">
+            {columns.map((col, j) => (
+              <<tdtd key={j} className="p-2 border">
+                {col.render ? col.render(item[col.accessor], item) : item[col.accessor]}
+              </td>
+            ))}
+            <<tdtd className="p-2 border space-x-2">
+              <<buttonbutton onClick={() => onEdit(item)} className="text-blue-600">Edit</button>
+              <<buttonbutton onClick={() => onDelete(item._id)} className="text-red-600">Delete</button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+```
+
+- [ ] **Step 2: Commit**
+`git add src/components/admin/AdminTable.tsx`
+`git commit -m "feat(admin): add reusable admin table component"`
+
+### Task 3: Product Management (List & CRUD)
+**Files:**
+- Create: `app/admin/products/page.tsx`
+- Create: `app/admin/products/[id]/page.tsx`
+- Modify: `app/api/products/route.ts` (ensure POST/GET are robust)
+
+- [ ] **Step 1: Implement `app/admin/products/page.tsx`**
+Fetch products from `/api/products` and display in `AdminTable`. Add "Add Product" button.
+- [ ] **Step 2: Implement `app/admin/products/[id]/page.tsx`**
+Form to edit product details, including image upload via Cloudinary utility.
+- [ ] **Step 3: Test Product CRUD**
+Create, update, and delete a product and verify in DB.
+- [ ] **Step 4: Commit**
+`git commit -m "feat(admin): implement product management CRUD"`
+
+### Task 4: Category & Order Management
+**Files:**
+- Create: `app/admin/categories/page.tsx`
+- Create: `app/admin/orders/page.tsx`
+
+- [ ] **Step 1: Implement Category CRUD**
+Similar to Product CRUD but simpler (just name).
+- [ ] **Step 2: Implement Order List**
+Display orders with status (Pending, Shipped, etc.).
+- [ ] **Step 3: Implement Order Status Update**
+Allow admin to change status via API.
+- [ ] **Step 4: Commit**
+`git commit -m "feat(admin): implement category and order management"`
+
+### Task 5: Simplified Product Detail Page
+**Files:**
+- Create: `app/products/[id]/page.tsx`
+
+- [ ] **Step 1: Implement the layout**
+Two-column layout (Image left, Details right).
+- [ ] **Step 2: Connect to Cart Store**
+Quantity selector and "Add to Cart" button updating `useCartStore`.
+- [ ] **Step 3: Test end-to-end flow**
+Visit `/products/[id]` $\to$ add to cart $\to$ verify cart state.
+- [ ] **Step 4: Commit**
+`git commit -m "feat(products): implement simplified product detail page"`
+
+### Task 6: Dashboard Overview
+**Files:**
+- Modify: `app/admin/page.tsx`
+
+- [ ] **Step 1: Create stats fetching logic**
+Call API for total revenue, total orders, and user count.
+- [ ] **Step 2: Implement stats cards UI**
+Display stats in a 3-column grid.
+- [ ] **Step 3: Commit**
+`git commit -m "feat(admin): implement dashboard overview stats"`
